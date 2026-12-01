@@ -360,10 +360,24 @@ class Dehydrator:
         # --- 初始化 OpenAI 兼容客户端（仅 openai_compat 格式使用）---
         self.client: Optional[AsyncOpenAI] = None
         if self.api_available and self.api_format == "openai_compat":
+            access_client_id = os.environ.get("OMBRE_COMPRESS_CF_ACCESS_CLIENT_ID", "").strip()
+            access_client_secret = os.environ.get("OMBRE_COMPRESS_CF_ACCESS_CLIENT_SECRET", "").strip()
+            if bool(access_client_id) != bool(access_client_secret):
+                raise ValueError(
+                    "Both OMBRE_COMPRESS_CF_ACCESS_CLIENT_ID and "
+                    "OMBRE_COMPRESS_CF_ACCESS_CLIENT_SECRET must be set together"
+                )
+            access_headers = {}
+            if access_client_id:
+                access_headers = {
+                    "CF-Access-Client-Id": access_client_id,
+                    "CF-Access-Client-Secret": access_client_secret,
+                }
             self.client = AsyncOpenAI(
                 api_key=self.api_key,
                 base_url=self.base_url,
                 timeout=self.timeout_seconds,
+                default_headers=access_headers,
             )
 
         # --- SQLite dehydration cache ---
