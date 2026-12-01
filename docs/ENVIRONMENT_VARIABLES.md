@@ -5,6 +5,7 @@
 ## 模型与向量
 
 - `OMBRE_COMPRESS_API_KEY`：打标、脱水和合并模型密钥。
+- `OMBRE_COMPRESS_CF_ACCESS_CLIENT_ID` / `OMBRE_COMPRESS_CF_ACCESS_CLIENT_SECRET`：可选 Cloudflare Access Service Token 请求头，仅用于受 Access 保护的压缩 API，必须成对设置。
 - `OMBRE_COMPRESS_BASE_URL`：OpenAI 兼容模型地址。
 - `OMBRE_COMPRESS_MODEL`：打标模型名。
 - `OMBRE_COMPRESS_FORMAT`：打标 API 格式。
