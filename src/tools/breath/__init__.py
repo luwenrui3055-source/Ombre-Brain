@@ -98,6 +98,7 @@ async def dispatch(
         arousal = -1
     if max_results is None:
         max_results = 0
+    requested_max_results = max_results
     if importance_min is None:
         importance_min = -1
     tags = "" if tags is None else str(tags)
@@ -173,7 +174,7 @@ async def dispatch(
             await surface_feels(
                 query=query,
                 max_tokens=memory_max_tokens,
-                max_results=max_results or 10,
+                max_results=requested_max_results or 10,
                 created_from=created_from,
                 created_to=created_to,
             )
