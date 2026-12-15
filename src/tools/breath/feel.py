@@ -82,6 +82,7 @@ def _literal_hits(query: str, feels: list[dict]) -> set[str]:
 async def surface_feels(
     query: str = "",
     max_tokens: int = 0,
+    max_results: int = 5,
     created_from: "datetime | None" = None,
     created_to: "datetime | None" = None,
 ) -> str:
@@ -126,14 +127,32 @@ async def surface_feels(
             reverse=True,
         )
 
+        # 默认只返回最相关的 5 条，避免 feel 历史一次性占满调用方上下文。
+        # 保留完整正文；多出的匹配项明确报告，不静默丢失。
+        try:
+            result_limit = max(1, min(int(max_results or 5), 50))
+        except (TypeError, ValueError):
+            result_limit = 5
+        total_matches = len(matched)
+        limited = max(0, total_matches - result_limit)
+        selected = matched[:result_limit]
+
         lines, omitted = render_within_budget(
-            matched, max_tokens, footprint_reader()
+            selected, max_tokens, footprint_reader()
         )
 
-        header = f"=== 和「{query}」相关的 feel（{len(matched)} 条）===\n"
+        header = (
+            f"=== 和「{query}」相关的 feel（共 {total_matches} 条，"
+            f"本次最多显示 {result_limit} 条）===\n"
+        )
         out = (f"{notice}\n" if notice else "") + header + "\n---\n".join(lines)
+        if limited:
+            out += (
+                f"\n\n另有 {limited} 条匹配项未纳入本次条数上限；"
+                "可缩窄关键词或提高 max_results 查看更多。"
+            )
         if omitted:
-            out += f"\n\n另有 {omitted} 条相关 feel 因 token 预算不足未返回；正文未截断或摘要。"
+            out += f"\n\n另有 {omitted} 条匹配项因 token 预算不足未返回；正文未截断或摘要。"
         return out
     except Exception as e:
         # 到这里说明我没想到。
