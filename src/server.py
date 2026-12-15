@@ -1191,14 +1191,14 @@ async def letter_read(
 @mcp.tool()
 async def feel(
     query: str,
-    max_results: Optional[int] = 5,
+    max_results: Optional[int] = 10,
     max_tokens: Optional[int] = 0,
 ) -> str:
-    """按关键词找回我以前留下的感受。query 必填。默认最多返回最相关的 5 条 feel；max_results 可设为 1-50 调整条数。max_tokens 控制总 token 预算。结果只含相关条目，不截断正文；超出条数或 token 上限的条目会提示未返回。写入感受仍用 hold(content=..., feel=True, source_bucket=...)。"""
+    """按关键词找回我以前留下的感受。query 必填。默认最多返回最相关的 10 条 feel；max_results 可设为 1-50 调整条数。max_tokens 控制总 token 预算。结果只含相关条目，不截断正文；超出条数或 token 上限的条目会提示未返回。写入感受仍用 hold(content=..., feel=True, source_bucket=...)。"""
     return await _with_notice(
         _t_breath.surface_feels(
             query=query,
-            max_results=max_results or 5,
+            max_results=max_results or 10,
             max_tokens=max_tokens or 10000,
         ),
         op="feel",
