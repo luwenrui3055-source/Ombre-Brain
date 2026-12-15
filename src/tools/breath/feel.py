@@ -132,7 +132,7 @@ async def surface_feels(
         try:
             result_limit = max(1, min(int(max_results or 10), 50))
         except (TypeError, ValueError):
-            result_limit = 5
+            result_limit = 10
         total_matches = len(matched)
         limited = max(0, total_matches - result_limit)
         selected = matched[:result_limit]
