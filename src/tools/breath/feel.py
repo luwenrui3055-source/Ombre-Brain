@@ -82,7 +82,7 @@ def _literal_hits(query: str, feels: list[dict]) -> set[str]:
 async def surface_feels(
     query: str = "",
     max_tokens: int = 0,
-    max_results: int = 5,
+    max_results: int = 10,
     created_from: "datetime | None" = None,
     created_to: "datetime | None" = None,
 ) -> str:
@@ -127,10 +127,10 @@ async def surface_feels(
             reverse=True,
         )
 
-        # 默认只返回最相关的 5 条，避免 feel 历史一次性占满调用方上下文。
+        # 默认只返回最相关的 10 条，避免 feel 历史一次性占满调用方上下文。
         # 保留完整正文；多出的匹配项明确报告，不静默丢失。
         try:
-            result_limit = max(1, min(int(max_results or 5), 50))
+            result_limit = max(1, min(int(max_results or 10), 50))
         except (TypeError, ValueError):
             result_limit = 5
         total_matches = len(matched)
