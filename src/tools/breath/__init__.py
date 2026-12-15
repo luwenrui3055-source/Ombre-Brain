@@ -173,7 +173,7 @@ async def dispatch(
             await surface_feels(
                 query=query,
                 max_tokens=memory_max_tokens,
-                max_results=max_results,
+                max_results=max_results or 10,
                 created_from=created_from,
                 created_to=created_to,
             )
